@@ -22,12 +22,16 @@ negative_moods = ['sad','angry','neutral','calm', 'anxious','moody','hurt']
 
 
 load_dotenv()  # Load variables from .env and .flaskenv
+
+db_name = os.getenv('DATABASE_NAME')
 db_user = os.getenv('MONGODB_USERNAME')
 db_pass = os.getenv('MONGODB_PASSWORD')
-print(db_user)
+# print(db_user)
+
+
 uri = os.getenv("MONGODB_URI")
-db_name = os.getenv('DATABASE_NAME')
-uri = uri+f"/{db_name}?retryWrites=true&w=majority"
+uri = uri + f"/{db_name}?retryWrites=true&w=majority"
+
 app = Flask(__name__)
 # set a config var
 app.config["MONGO_URI"] = uri
@@ -107,7 +111,7 @@ def default():
 @app.route("/one")
 def one():
 
-    #get all and sort by mood
+    #get all and sort by mood (in alphabetical order)
     results= mongo.db.dataStuff.find().sort("after_mood",1)
     #pass results AND the helper array
     return({"results":results,"moods":moods})
@@ -129,7 +133,9 @@ check if there has been something posted to the server to be processed
 '''
 @app.route("/three")
 def three():
- return({"results":"not yet done"})
+    # The $in operator selects the documents where the value of a field equals any value in the specified array.-> From the mongodb operators page
+    results= mongo.db.dataStuff.find({'after_mood': {'$in': positive_moods}})
+    return({"results": results})
 
 
 @app.route("/four")
