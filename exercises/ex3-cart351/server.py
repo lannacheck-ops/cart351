@@ -135,20 +135,23 @@ check if there has been something posted to the server to be processed
 def three():
     # The $in operator selects the documents where the value of a field equals any value in the specified array.-> From the mongodb operators page
     results= mongo.db.dataStuff.find({'after_mood': {'$in': positive_moods}})
-    return({"results": results})
+    return({"results": results, 'positive_moods': positive_moods})
 
 
 @app.route("/four")
 def four():
- return({"results":"not yet done"})
+    results= mongo.db.dataStuff.find().sort('event_name', 1)
+    return({"results": results})
 
 @app.route("/five")
 def five():
-    return({"results":"not yet done"})
+    results= mongo.db.dataStuff.find({'$or':[{"day":'Monday'},{"day":'Tuesday'}]}).sort('event_affect_strength', 1)
+    return({"results": results})
 
 @app.route("/six")
 def six():
-     return({"results":"not yet done"})
+     results= mongo.db.dataStuff.find({'$and':[{'after_mood': {'$in': negative_moods}}, {'start_mood': {'$in': negative_moods}}]}).sort("weather",1)
+     return({"results": results})
 
 app.run(debug = True)
 

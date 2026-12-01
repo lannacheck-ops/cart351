@@ -67,6 +67,7 @@ window.onload = function () {
          ****/
         case "three": {
           console.log("three")
+          displayPointGraph(resJSON);
           // TODO
           break;
         }
@@ -224,6 +225,7 @@ window.onload = function () {
     let coloredMoods = {};
 
     let possibleMoods = resultOBj.moods;
+    console.log(possibleMoods);
     let possibleColors = [
       "rgba(0, 64, 255,.5)",
       "rgba(26, 83, 255,.5)",
@@ -311,11 +313,11 @@ window.onload = function () {
     for (let i = 0; i < possibleDays.length; i++) {
       coloredDays[possibleDays[i]] = possibleColors[i];
     }
-/* for through each result
-1: create a new MyDataPoint object and pass the properties from the db result entry to the object constructor
-2: set the color using the coloredDays object associated with the resultSet[i].day
-3:  put into the dataPoints array.
-**/
+    /* for through each result
+    1: create a new MyDataPoint object and pass the properties from the db result entry to the object constructor
+    2: set the color using the coloredDays object associated with the resultSet[i].day
+    3:  put into the dataPoints array.
+    **/
     //set background of parent ... for fun ..
     document.querySelector("#parent-wrapper").style.background =
       "rgba(255,0,0,.4)";
@@ -359,5 +361,73 @@ window.onload = function () {
     document.querySelector("#childOne").style.height = `${yPos + CELL_SIZE}px`;
   } //function
 
+  function displayPointGraph(resultOBj) {
+    //reset
+    dataPoints = [];
+    let xPos = 0;
+    let yPos = 0;
+
+    let centerX = window.innerWidth / 2;
+    let centerY = 350;
+
+
+    let resultSet = resultOBj.results;
+    let coloredMoods = {};
+    let afterMoodData = {};
+
+    let possibleMoods = resultOBj.positive_moods;
+    console.log(possibleMoods);
+    let possibleColors = [
+      "rgb(241, 255, 43)",
+      "rgb(88, 128, 247)",
+      "rgb(92, 255, 51)",
+      "rgb(255, 51, 201)",
+      "rgb(245, 147, 28)"
+    ];
+
+    for (let i = 0; i < possibleMoods.length; i++) {
+      coloredMoods[possibleMoods[i]] = possibleColors[i];
+      // For every possible mood create a key with an array
+      afterMoodData[possibleMoods[i]] = []
+    }
+    //set background of parent ... for fun ..
+    document.querySelector("#parent-wrapper").style.background =
+      "rgb(85, 85, 6)";
+    description.textContent = "BY POSITIVE AFTER MOOD";
+    description.style.color = "rgb(179, 230, 204)";
+    for (let i = 0; i < resultSet.length - 1; i++) {
+      dataPoints.push(
+        new myDataPoint(
+          resultSet[i].dataId,
+          resultSet[i].day,
+          resultSet[i].weather,
+          resultSet[i].start_mood,
+          resultSet[i].after_mood,
+          resultSet[i].after_mood_strength,
+          resultSet[i].event_affect_strength,
+          resultSet[i].event_name,
+          //map to the after mood key ...
+          coloredMoods[resultSet[i].after_mood],
+          //last parameter is where should this go...
+          document.querySelector("#childOne"),
+          //which css style///
+          "point_three"
+        )
+      );
+      yPos = 20 * possibleMoods.indexOf(resultSet[i].after_mood) + 30;
+      afterMoodData[resultSet[i].after_mood].push(resultSet[i].dataId);
+      // Object.keys(afterMoodData).forEach((key, index) => {
+      //   console.log(index, key, user[key]);
+      // });
+      if (afterMoodData[resultSet[i].after_mood].includes(resultSet[i].dataId)) {
+        const moodX = afterMoodData[resultSet[i].after_mood].indexOf(resultSet[i].dataId)
+
+        xPos = moodX * 10;
+      }
+
+      dataPoints[i].update(xPos, yPos);
+      document.querySelector("#childOne").style.height = `${yPos + 100}px`;
+    }
+  }
   /***********************************************/
 };
