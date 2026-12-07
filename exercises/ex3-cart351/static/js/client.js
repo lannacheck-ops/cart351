@@ -99,8 +99,11 @@ window.onload = function () {
           break;
         }
         case "six": {
+          document.querySelector("#childOne").style.display = 'block';
+          document.querySelector("#childScrollable").style.display = 'none';
           console.log("six")
           // TODO
+          displayBouncingPoints(resJSON)
           break;
         }
         default: {
@@ -618,6 +621,85 @@ window.onload = function () {
 
 
       dataPoints[i].update(xPos, yPos);
+    }
+  }
+  /*****************DISPLAY AS POINTS THAT BOUNCE AROUND THE CONTAINER  PART 6******************************/
+  function displayBouncingPoints(resultOBj) {
+    //reset
+    dataPoints = [];
+    let xPos = 0;
+    let yPos = 0;
+    let resultSet = resultOBj.results;
+    let coloredWeather = {};
+
+    let possibleMoods = resultOBj.negative_moods;
+    let possibleWeathers = resultOBj.weather;
+    console.log(possibleMoods);
+    let possibleColors = [
+      "rgb(98, 104, 118)",
+      "rgb(0, 118, 202)",
+      "rgb(251, 255, 0)",
+      "rgb(77, 105, 116)",
+      "rgb(104, 223, 45)",
+      "rgb(225, 238, 247)",
+      "rgb(156, 156, 156)",
+      "rgb(239, 19, 122)"
+    ];
+    let possibleSpeed = {
+      angry: 8,
+      sad: 3,
+      calm: 5,
+      neutral: 4,
+      anxious: 10,
+      moody: 7,
+      hurt: 2
+    }
+
+    for (let i = 0; i < possibleWeathers.length; i++) {
+      coloredWeather[possibleWeathers[i]] = possibleColors[i];
+    }
+
+
+    //set background of parent ... for fun ..
+    document.querySelector("#parent-wrapper").style.background =
+      "rgb(9, 174, 138)";
+    description.textContent = "BY NEGATIVE MOOD";
+    description.style.color = "rgb(3, 10, 64)";
+    for (let i = 0; i < resultSet.length - 1; i++) {
+
+      dataPoints.push(
+        new myDataPointAnimated(
+          resultSet[i].dataId,
+          resultSet[i].day,
+          resultSet[i].weather,
+          resultSet[i].start_mood,
+          resultSet[i].after_mood,
+          resultSet[i].after_mood_strength,
+          resultSet[i].event_affect_strength,
+          resultSet[i].event_name,
+          //map to the after mood key ...
+          coloredWeather[resultSet[i].weather],
+          //last parameter is where should this go...
+          document.querySelector("#childOne"),
+          //which css style///
+          "point",
+          resultSet[i].after_mood_strength
+        )
+      );
+      console.log(possibleSpeed[resultSet[i].start_mood]);
+      yPos = Math.floor(Math.random() * ((document.querySelector("#childOne").getBoundingClientRect().bottom - 200) - 5 + 1)) + 5;
+      xPos = Math.floor(Math.random() * ((document.querySelector("#childOne").getBoundingClientRect().right - 200) - 5 + 1)) + 5;
+
+      dataPoints[i].update(xPos, yPos);
+    }
+    document.querySelector("#childOne").style.height = `${yPos + 100}px`;
+    window.requestAnimationFrame(animate);
+    function animate() {
+      for (let i = 0; i < dataPoints.length; i++) {
+        dataPoints[i].movePoints();
+        dataPoints[i].checkBounds(document.querySelector("#childOne").getBoundingClientRect());
+      }
+      window.requestAnimationFrame(animate);
     }
   }
 

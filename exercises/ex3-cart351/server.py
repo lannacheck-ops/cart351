@@ -151,7 +151,7 @@ def five():
 @app.route("/six")
 def six():
      results= mongo.db.dataStuff.find({'$and':[{'after_mood': {'$in': negative_moods}}, {'start_mood': {'$in': negative_moods}}]}).sort("weather",1)
-     return({"results": results})
+     return({"results": results, "negative_moods": negative_moods, "weather": weather})
 
 app.run(debug = True)
 

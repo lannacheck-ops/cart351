@@ -197,15 +197,6 @@ footer {
 
 }
 
-/* Triangle shape class */
-.triangle-up {
-    width: 0;
-    height: 0;
-    border-left: 25px solid transparent;
-    border-right: 25px solid transparent;
-    border-bottom: 80px solid #555;
-}
-
 /* Scrollable horizontal box */
 #childScrollable {
     margin: 0;
