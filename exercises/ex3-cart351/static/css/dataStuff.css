@@ -171,6 +171,13 @@ footer {
     border-radius: 1px;
 }
 
+.point_four {
+    background-color: white;
+    width: 3px;
+    height: 50px;
+    position: absolute;
+}
+
 .point {
     background-color: white;
     width: 15px;
@@ -188,4 +195,24 @@ footer {
     font-size: 14px;
     outline: none;
 
+}
+
+/* Triangle shape class */
+.triangle-up {
+    width: 0;
+    height: 0;
+    border-left: 25px solid transparent;
+    border-right: 25px solid transparent;
+    border-bottom: 80px solid #555;
+}
+
+/* Scrollable horizontal box */
+#childScrollable {
+    margin: 0;
+    margin-left: 40px;
+    margin-top: 20px;
+    width: 100%;
+    position: relative;
+    padding: 15px;
+    overflow: auto;
 }

@@ -33,24 +33,32 @@ window.onload = function () {
       let resJSON = await res.json();
       console.log(resJSON);
 
-      //reset the
+      //reset the children
+
       document.querySelector("#childOne").innerHTML = "";
+      document.querySelector("#childScrollable").innerHTML = "";
       description.textContent = "";
       document.querySelector("#parent-wrapper").style.background =
         "rgba(51,102,255,.2)";
 
       switch (queryPath) {
         case "default": {
+          document.querySelector("#childOne").style.display = 'block';
+          document.querySelector("#childScrollable").style.display = 'none'
           displayAsDefault(resJSON);
           break;
         }
         case "one": {
           //sabine done
+          document.querySelector("#childOne").style.display = 'block';
+          document.querySelector("#childScrollable").style.display = 'none'
           displayInCirclularPattern(resJSON);
           break;
         }
         case "two": {
           //sabine done
+          document.querySelector("#childOne").style.display = 'block';
+          document.querySelector("#childScrollable").style.display = 'none'
           displayByGroups(resJSON, "weather", "eventName");
           break;
         }
@@ -66,6 +74,8 @@ window.onload = function () {
          ** bonus: if your visualizations(s) are interactive or animate.
          ****/
         case "three": {
+          document.querySelector("#childOne").style.display = 'block';
+          document.querySelector("#childScrollable").style.display = 'none';
           console.log("three")
           displayPointGraph(resJSON);
           // TODO
@@ -74,12 +84,18 @@ window.onload = function () {
         case "four": {
           console.log("four")
           // TODO
+          document.querySelector("#childOne").style.display = 'block';
+          document.querySelector("#childScrollable").style.display = 'none';
+          displayDayTable(resJSON)
           break;
         }
 
         case "five": {
+          document.querySelector("#childScrollable").style.display = 'block';
+          document.querySelector("#childOne").style.display = 'none'
           console.log("five")
           // TODO
+          displayTriangleGraph(resJSON);
           break;
         }
         case "six": {
@@ -111,7 +127,7 @@ window.onload = function () {
       console.log(err);
     }
   }
-  /*******************DISPLAY AS GROUP****************************/
+  /*******************DISPLAY****************************/
 
   function displayByGroups(resultObj, propOne, propTwo) {
     dataPoints = [];
@@ -359,17 +375,13 @@ window.onload = function () {
       dataPoints[i].update(xPos, yPos);
     } //for
     document.querySelector("#childOne").style.height = `${yPos + CELL_SIZE}px`;
-  } //function
-
+  }
+  /*****************DISPLAY AS HORIZONAL POINT GRAPH PART 3******************************/
   function displayPointGraph(resultOBj) {
     //reset
     dataPoints = [];
     let xPos = 0;
     let yPos = 0;
-
-    let centerX = window.innerWidth / 2;
-    let centerY = 350;
-
 
     let resultSet = resultOBj.results;
     let coloredMoods = {};
@@ -429,5 +441,185 @@ window.onload = function () {
       document.querySelector("#childOne").style.height = `${yPos + 100}px`;
     }
   }
+  /*****************DISPLAY AS HORIZONTAL BAR GRAPH WITH POINTS PART 4 ******************************/
+  function displayDayTable(resultOBj) {
+    //reset
+    dataPoints = [];
+    let xPos = 0;
+    let yPos = 0;
+
+    let resultSet = resultOBj.results;
+    let weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    let possibleEvents = ['walking in a forest', 'swimming in the ocean', 'dining with sibling', 'taking a nap with a cat',
+      'watching rain fall though the window',
+      'reading a comic', 'baking a chocolate cake', 'rollerskating', 'reading a comic',
+      'planting roses', 'chomping on carrots', 'whistling in the wind',
+      'walking through a dark tunnel', 'sunbathing in the desert', 'visitng a parent for an afternoon',
+      'learning a new programming language', 'running up stairs'];
+    let eventColor = {}
+    let dailyData = {}
+    let possibleColors = [
+      "#eca945",
+      "#A82743",
+      "#E15E32",
+      "#C0D23E",
+      "#E5F04C",
+      "#92F04C",
+      "#4CF0DA",
+      "#4C9FF0",
+      "#A64CF0",
+      "#F04C7D",
+      "#F0B14C",
+      "#AAF04C",
+      "#DDF04C",
+      "#F05D4C",
+      "#F04CE8",
+      "#A1DBB2",
+      "#53777A",
+      "#424254"
+
+    ];
+    // Create a key for each week day
+    weekDays.forEach((value) => {
+      dailyData[value] = [];
+    });
+
+    possibleEvents.forEach((value, index) => {
+      eventColor[value] = possibleColors[index];
+    });
+    //set background of parent ... for fun ..
+    document.querySelector("#parent-wrapper").style.background =
+      "rgb(0, 0, 0)";
+    description.textContent = "BY WEEKDAY AND EVENTNAME";
+    description.style.color = "rgb(37, 5, 49)";
+    for (let i = 0; i < resultSet.length - 1; i++) {
+      console.log(resultSet[i].day);
+      dataPoints.push(
+        new myDataPoint(
+          resultSet[i].dataId,
+          resultSet[i].day,
+          resultSet[i].weather,
+          resultSet[i].start_mood,
+          resultSet[i].after_mood,
+          resultSet[i].after_mood_strength,
+          resultSet[i].event_affect_strength,
+          resultSet[i].event_name,
+          //map to the after mood key ...
+          eventColor[resultSet[i].event_name],
+          //last parameter is where should this go...
+          document.querySelector("#childOne"),
+          //which css style///
+          "point_four"
+        )
+      );
+      yPos = 55 * weekDays.indexOf(resultSet[i].day) + 30;
+      dailyData[resultSet[i].day].push(resultSet[i].dataId);
+      // Object.keys(afterMoodData).forEach((key, index) => {
+      //   console.log(index, key, user[key]);
+      // });
+      if (dailyData[resultSet[i].day].includes(resultSet[i].dataId)) {
+        const moodX = dailyData[resultSet[i].day].indexOf(resultSet[i].dataId)
+
+        xPos = moodX * 4;
+      }
+
+      dataPoints[i].update(xPos, yPos);
+
+    }
+    document.querySelector("#childOne").style.height = `${yPos + 100}px`;
+  }
+  /*****************DISPLAY AS TRIANGLE GRAPH PART 5******************************/
+  function displayTriangleGraph(resultOBj) {
+    //reset
+    dataPoints = [];
+    let xPos = 0;
+    let yPos = 0;
+    // console.log(resultOBj);
+
+    //set background of parent ... for fun ..
+    document.querySelector("#parent-wrapper").style.background =
+      "rgb(25, 156, 200)";
+    document.querySelector("#childScrollable").style.height = `${300}px`;
+    description.textContent = "BY AFFECT STRENGTH";
+    description.style.color = "rgb(179, 230, 204)";
+    let width = 25;
+    let colour;
+    let resultSet = resultOBj.results
+    let mondayArray = [];
+    let tuesdayArray = [];
+    let height;
+    for (let i = 0; i < resultSet.length - 1; i++) {
+
+      let r = 255;
+      let g = 255;
+
+      // Map the event affect strength to a number between 0-1
+      let affectStrengthMultiplier = 0;
+
+      if (resultSet[i].event_affect_strength >= 5) {
+        affectStrengthMultiplier = Math.abs(1 - (resultSet[i].event_affect_strength / 10))
+        g = Math.round(255 * (affectStrengthMultiplier));
+        r = 255;
+      }
+      else {
+        affectStrengthMultiplier = resultSet[i].event_affect_strength / 4;
+        g = 255;
+        r = Math.round(255 * (affectStrengthMultiplier))
+      }
+
+      colour = `rgb(${r}, ${g}, 0)`;
+      affectStrengthMultiplier = resultSet[i].event_affect_strength / 10;
+      height = 50 + (affectStrengthMultiplier * 60);
+
+      console.log(resultSet[i].event_affect_strength);
+
+      dataPoints.push(
+        new myDataTriangle(
+          resultSet[i].dataId,
+          resultSet[i].day,
+          resultSet[i].weather,
+          resultSet[i].start_mood,
+          resultSet[i].after_mood,
+          resultSet[i].after_mood_strength,
+          resultSet[i].event_affect_strength,
+          resultSet[i].event_name,
+          colour,
+          //last parameter is where should this go...
+          document.querySelector("#childScrollable"),
+          //Border Botttom Height for the traingle shape
+          height
+        )
+      );
+
+      // // Set the ypos of the triangle to match the triangle's height
+      // yPos = height;
+      if (resultSet[i].day == 'Monday') {
+        mondayArray.push(resultSet[i]);
+        if (height > 50) {
+          yPos = 50 - (height - 50);
+        }
+        else {
+          yPos = 50
+        }
+
+        xPos = width * mondayArray.indexOf(resultSet[i]) + 5;
+      }
+      else {
+        tuesdayArray.push(resultSet[i]);
+        if (height > 50) {
+          yPos = (50 * 4) - (height - 50);
+        }
+        else {
+          yPos = 50 * 4;
+        }
+        console.log(height);
+        xPos = width * tuesdayArray.indexOf(resultSet[i]) + 5;
+      }
+
+
+      dataPoints[i].update(xPos, yPos);
+    }
+  }
+
   /***********************************************/
 };
