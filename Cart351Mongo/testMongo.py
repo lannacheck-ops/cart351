@@ -206,7 +206,7 @@ def insertDynamic():
 
 @app.route("/postPlantFormFetch",methods = ['POST'])
 def postPlantFormFetch():
-     #key is the same as in the form :)
+    #key is the same as in the form :)
     uploadedfile = request.files['the_file']
     #save file to uploads folder
     filePath = os.path.join(app.config['UPLOAD_FOLDER'], uploadedfile.filename)

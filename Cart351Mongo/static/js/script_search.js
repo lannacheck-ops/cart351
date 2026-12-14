@@ -39,7 +39,7 @@ window.onload = function () {
             container.appendChild(contentContainer);
 
             for (let property in theResult[i]) {
-                console.log(property);
+                console.log('Property:' + property);
 
                 if (property !== "imagePath" && property !== "birthDate") {
                     let para = document.createElement("p");
