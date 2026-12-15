@@ -157,6 +157,7 @@ def viewResults():
 @app.route('/updateOne')
 def updateOne():
      try:
+        # Set the document name with that plant name's description and update the database
         updatedRepoItem= mongo.db.plantRepo.find_one_and_update(
             {'plant_name' :'Agapanthus'},
             {'$set':{'descript':'a more precise description'}}
