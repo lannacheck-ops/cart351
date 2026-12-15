@@ -170,6 +170,7 @@ def updateOne():
 @app.route('/updatePoints')
 def updatePoints():
      try:
+        #update maria's points
         updatedRepoItem= mongo.db.plantRepo.find_one_and_update(
             {'user' :'maria'},
             {'$inc':{'points':2}}
